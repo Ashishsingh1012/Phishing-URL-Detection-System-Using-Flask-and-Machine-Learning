@@ -2,9 +2,7 @@ import os
 import warnings
 
 import joblib
-import pandas as pd
 from flask import Flask, jsonify, render_template, request
-from sklearn.ensemble import RandomForestClassifier
 
 from models.deep_learning.lstm_predict import predict_lstm
 from utils.feature_extraction import extract_features
@@ -22,7 +20,10 @@ app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "optimized_model.pkl")
-DATASET_PATH = os.path.join(BASE_DIR, "data", "phishing_dataset.csv")
+
+model = None
+model_loaded = False
+model_error = None
 
 SELECTED_FEATURES = [
     'URLSimilarityIndex', 'CharContinuationRate', 'URLCharProb',
@@ -37,12 +38,11 @@ SELECTED_FEATURES = [
 ]
 
 
-def load_model_with_fallback():
+def load_model_if_available():
     global model, model_loaded, model_error
 
-    model = None
-    model_loaded = False
-    model_error = None
+    if model_loaded and model is not None:
+        return
 
     if os.path.exists(MODEL_PATH):
         try:
@@ -52,25 +52,10 @@ def load_model_with_fallback():
         except Exception as exc:
             model_error = str(exc)
 
-    if os.path.exists(DATASET_PATH):
-        try:
-            data = pd.read_csv(DATASET_PATH)
-            X = data[SELECTED_FEATURES]
-            y = data["label"]
-
-            fallback_model = RandomForestClassifier(random_state=42, n_estimators=120)
-            fallback_model.fit(X, y)
-            joblib.dump(fallback_model, MODEL_PATH)
-            model = fallback_model
-            model_loaded = True
-            return
-        except Exception as exc:
-            model_error = f"fallback training failed: {exc}"
-
-    model_error = model_error or "model file not found and dataset missing"
+    model_error = model_error or "model file not available"
 
 
-load_model_with_fallback()
+load_model_if_available()
 
 # ------------------ ROUTES ------------------
 
