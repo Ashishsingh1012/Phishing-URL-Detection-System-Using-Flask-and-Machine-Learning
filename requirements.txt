@@ -5,12 +5,9 @@ pandas==2.2.3
 scikit-learn==1.4.2
 joblib==1.4.0
 requests==2.32.3
-beautifulsoup4==4.48.0
+beautifulsoup4==4.13.5
 python-whois==0.8.0
 tldextract==5.0.1
 lxml==5.0.0
 gunicorn==22.0.0
-tensorflow==2.16.2
-cryptography==42.0.0
-pyOpenSSL==24.0.0
 
